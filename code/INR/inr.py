@@ -48,12 +48,15 @@ LR_DIR = '../../data/DIV2K_valid_LR_x8'
 # Crop images so that the HR and LR pairs align with their scaling
 def crop_image_pair(hr_img, lr_img, scale, crop):
     lr_crop = crop_image(lr_img, d=4)
+    
+    # get corner crop coorinates
     x0 = (lr_img.size[0] - lr_crop.size[0]) // 2
     y0 = (lr_img.size[1] - lr_crop.size[1]) // 2
     w, h = lr_crop.size
     
     if crop:
-        # 4 * 4 ensures it remains a multiple of 4
+        # Gets the lr width and height of the crop based on crop and scale
+        # // 4 * 4 ensures it remains divisible by 4
         cw = min(w, crop // scale) // 4 * 4
         ch = min(h, crop // scale) // 4 * 4
         x0 += (w - cw) // 2
