@@ -31,7 +31,7 @@ parser.add_argument("--noise-sigma", default=0.0, type=float)
 parser.add_argument("--tune-hyperparams", action="store_true")
 parser.add_argument("--tune-images", nargs="+", default=["0801", "0806", "0840"], help="Images used for hyperparameter tuning")
 parser.add_argument("--eval", action="store_true", help="Run evaluation")
-parser.add_argument("--out", default="results/dip_x8.csv", help="Where the ouput results will be stored")
+parser.add_argument("--out", default="results/dip_x8.csv", help="Where the output results will be stored")
 parser.add_argument("--eval-step", default=1, type=int, choices=[1, 5])
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -130,7 +130,6 @@ def runDIP(args, lpips_fn, cps=(), log=True):
     if args.scale == 16:
         # Downscale x8 image by factor of 2
         lr_torch = downsampler(lr_torch, 2).clamp(0, 1)
-        lr_np = torch_to_np(lr_torch)
     
     # Network structure
     net = get_net(32, 'skip', 'reflection',
@@ -154,13 +153,13 @@ def runDIP(args, lpips_fn, cps=(), log=True):
     
     # Calculate performance metrics
     def evaluate(evalImg):
-            evalImg = evalImg.clamp(0, 1)
-            a = torch_to_np(evalImg)
-            with torch.no_grad():
-                # * 2 - 1 takes image from [0, 1] to [-1, 1] as required for LPIPS
-                l = lpips_fn(evalImg * 2 - 1, img_torch * 2 - 1).item()
-            return psnr_fn(img_np, a, data_range=1), ssim_fn(img_np, a, channel_axis=0, data_range=1), l
-    
+        evalImg = evalImg.clamp(0, 1)
+        a = torch_to_np(evalImg)
+        with torch.no_grad():
+            # * 2 - 1 takes image from [0, 1] to [-1, 1] as required for LPIPS
+            l = lpips_fn(evalImg * 2 - 1, img_torch * 2 - 1).item()
+        return psnr_fn(img_np, a, data_range=1), ssim_fn(img_np, a, channel_axis=0, data_range=1), l
+
     results = []
     def closure():
         nonlocal i, net_input
@@ -199,7 +198,7 @@ def runDIP(args, lpips_fn, cps=(), log=True):
     if log:
         # Print output results
         with torch.no_grad():
-                recon = net(net_input_saved)
+            recon = net(net_input_saved)
         for name, img in [('bicubic', bicubic), ('DIP', recon)]:
             p, s, l = evaluate(img)
             print(f"{name} PSNR {p:.4f} SSIM {s:.4f} LPIPS {l:.4f}")
@@ -259,7 +258,6 @@ def runEvalSet(args, lpips_fn):
             _, p, s, l = res[0]
             w.writerow([imgId, args.scale, args.noise_sigma, args.seed, args.iters,
                         p, s, l, bic[0], bic[1], bic[2], time.time() - start])
-
             print(f"[{i}/{len(imgIDs)}] {imgId} DIP_PSNR {p} BIC_PSNR {bic[0]} elapsed {time.time() - start}s")
             
 def main(args):  
