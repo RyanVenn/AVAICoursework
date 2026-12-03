@@ -36,7 +36,7 @@ without any arguments it will fit to image 0801 of the validation set.
 Can be run using:
 
 ```
-python edsr.py
+python EDSR.py
 ```
 
 and has the following unique optional arguments:
