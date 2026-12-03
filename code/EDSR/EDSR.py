@@ -59,7 +59,6 @@ RGB_MEAN = [0.44882890582084656, 0.4371379613876343, 0.4040371775627136]
 
 # Crop images so that the HR and LR pairs align with their scaling
 def crop_image_pair(hr_img, lr_img, scale, crop):
-    # d=4 ensires hr is a multiple of 32 for skip (4*8)
     lr_crop = crop_image(lr_img, d=4)
     
     # get corner crop coorinates
@@ -203,7 +202,7 @@ def trainEDSR(args):
     if args.pre_trained:
         edsr.load_state_dict(torch.load(args.pre_trained, map_location=DEVICE), strict=False)
         
-      # Print the number of model parameters
+    # Print the number of model parameters
     print("Number of params: ", sum([np.prod(list(p.size())) for p in edsr.parameters()]))    
     
     # Initialise optimiser using paper parameters 
